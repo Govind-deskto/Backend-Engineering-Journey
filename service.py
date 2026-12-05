@@ -15,9 +15,8 @@ class Taskservice:
             print("Added")
             return task
         except Exception as e:
-            print(e)
             db.rollback()
-            return e
+            raise Exception (e)
 
     def get_tasks(self,db):
         try:
@@ -27,7 +26,13 @@ class Taskservice:
             return get_all_task
         except Exception as e:
             raise Exception(e)
-            return "unable to fetch"
+    
+    def get_task_by_id(self, id,db):
+        return  db.get(Task, id)
+        
+
+
+
 
     def update_task(self, db, update_task,id):
         find_task = db.get(Task, id)
@@ -40,18 +45,17 @@ class Taskservice:
             return "updated"
         except Exception as e:
             db.rollback()
-            print(f"\nError ji: ", e)
+            raise Exception(e)
 
     def delete_task(self, db, id):
         try: 
             task = db.get(Task, id)
-            if not task: return "task not found"
             db.delete(task)
             db.commit()
             return "deleted"
         except Exception as e:
             db.rollback()
-            print(f"Error ji: ", e)
+            raise Exception(e)
 
         if task is  None:
             return "not found"

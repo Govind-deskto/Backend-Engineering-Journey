@@ -21,7 +21,7 @@ from pydantic import BaseModel, ConfigDict, EmailStr, Field
 # ---------------- Task Schemas ----------------
 
 class TaskCreate(BaseModel):
-    title: str  = Field(default=None, max_length=60)
+    title: str = Field(min_length=1, max_length=60)
     description: str | None = None
     deadline: date 
 

@@ -1,4 +1,4 @@
-from fastapi import FastAPI,status,Depends,HTTPException
+from fastapi import FastAPI,status,Depends,HTTPException, Response
 from database import get_db
 import schemas
 import Service
@@ -56,8 +56,8 @@ def update_task(id: int, task: schemas.TaskUpdate, db = Depends(get_db)):
         raise HTTPException(status_code=400, detail="no fields provide to update")
     find_task_to_update = TaskService.get_task_by_id(id,db)
     if find_task_to_update is None:
-        raise HTTPException(status_code=404, detail="Item not found")
-    
+        raise HTTPException(status_code=404, detail=f"Task {id} not found")
+
     try: 
         service_task = TaskService.update_task(db,update_task,id) 
         res['msg'] = "Updated"
@@ -74,7 +74,7 @@ def update_task(id: int, task: schemas.TaskUpdate, db = Depends(get_db)):
 @app.delete(
     "/tasks",
     tags=["Task"],
-    status_code=status.HTTP_200_OK
+    status_code=status.HTTP_204_NO_CONTENT
 )
 def delete_task(id: int, db=Depends(get_db)):
 
@@ -83,13 +83,12 @@ def delete_task(id: int, db=Depends(get_db)):
     if find_task is None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail="Task not found"
+            detail="Task not found "
         )
 
     try: 
         TaskService.delete_task(db, id)  #500 in db fail
-        res = {"msg": f"task {id} is deleted "}
-        return res
+        return Response(status_code=204)
     except Exception as e:
             raise HTTPException(status_code=500, detail="unable to delete")
     

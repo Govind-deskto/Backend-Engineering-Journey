@@ -1,10 +1,15 @@
 from sqlalchemy import create_engine
 from sqlalchemy.orm import DeclarativeBase, sessionmaker
+import os
+from dotenv import load_dotenv
 
+load_dotenv()
+
+DATABASE_URL = os.environ["DATABASE_URL"]
 
 # Format: mysql+pymysql://<username>:<password>@<host>:<port>/<database_name>
 # Agar password mein '@' ya special chars hain toh urllib.parse.quote_plus use kar lena
-DATABASE_URL = "mysql+pymysql://kris:kris@127.0.0.1:3306/tasks"
+#env_databse
 
 engine = create_engine(
     DATABASE_URL,

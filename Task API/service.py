@@ -1,10 +1,56 @@
 from sqlalchemy import select,update,delete
 from database import Task, User
+from Security import hash_password,verify_password,create_access_token
 
-class UserTask:
-    pass
 
-class Taskservice:
+class UserService:
+    def create_user(self, new_user, db):
+        new_user['hashed_password'] = hash_password(new_user['hashed_password'])
+        # print(new_user['hashed_password'])
+        # return None
+        user = User(**new_user)
+        try:
+            db.add(user)
+            db.commit() # error handling here
+            res = { "user is created"}
+            return res
+        except Exception as e:
+            raise Exception(e)
+
+    def authenticate_user(self, user_data, db):
+        identify_user_stmt = select(User).where(
+            User.username == user_data['username']
+        )
+
+        find_user = db.scalars(identify_user_stmt).first()
+        if not find_user: 
+            print("user not found")
+            return {"success": False, "msg": "username not found " }
+        
+        check_creditional = verify_password(user_data["password"], find_user.hashed_password)
+        if not check_creditional:
+            print("password is incorrect")
+            return {"success": False, "msg": "password is incorrect" }
+            
+        return {
+                    "token": create_access_token(find_user.id),
+                    "success": True,
+                    "data": {
+                        "user_id": find_user.id
+                    },
+                    "msg": "User verified"
+                }
+
+        
+
+        
+
+ 
+
+        
+
+
+class TaskService:
 
     def add_task(self,db, task ):
         new_task = Task(**task)
@@ -56,9 +102,6 @@ class Taskservice:
         except Exception as e:
             db.rollback()
             raise Exception(e)
-
-        if task is  None:
-            return "not found"
     
         
         

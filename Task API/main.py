@@ -1,7 +1,9 @@
 from fastapi import FastAPI,status,Depends,HTTPException, Response
+from fastapi.security import OAuth2PasswordBearer,OAuth2PasswordRequestForm
 from database import get_db
 import schemas
 import Service
+from Security import verify_token
 
 
 app = FastAPI(
@@ -20,13 +22,72 @@ def health_check():
     return {"status": "ok"}
 
 
+#JWT Token verification 
+from  jwt.exceptions import InvalidTokenError
 
-TaskService =  Service.Taskservice()
+oauth2_scheme = OAuth2PasswordBearer(
+    tokenUrl="/user/login" ## Token extract first time from login  
+)
+
+def get_current_user(token: str =  Depends(oauth2_scheme)):
+    # return token
+    try:
+        return verify_token(token)
+    
+    except (InvalidTokenError, ValueError):
+        raise HTTPException(
+            status_code=401,
+            detail="Invalid or expired toke     n",
+            headers={"WWW-Authenticate": "Bearer"}
+        )
+
+# Users
+
+UserTask = Service.UserService()
+
+@app.post("/user/resgiter", tags=["User"])
+def register(user: schemas.UserCreate, db= Depends(get_db)):
+     '''save user identity  in database'''
+     new_user = user.dict()
+     add_user_res = UserTask.create_user(new_user,db)
+     return add_user_res
+
+@app.post("/user/login", tags=["User"])
+def login_user(user_creditional: OAuth2PasswordRequestForm = Depends(), db= Depends(get_db)):
+     '''Login and give Token'''
+     user_data = { "username": user_creditional.username, "password": user_creditional.password}
+     verified_user = UserTask.authenticate_user(user_data,db)
+     
+     if not verified_user["success"]:
+            raise HTTPException(
+                status_code=401,
+                detail="Invalid credentials"
+            )
+
+     return {
+    "access_token": verified_user["token"],
+    "token_type": "bearer"
+        }
+
+@app.get('/user/current_user', tags=["User"])
+def current_user(user = Depends(get_current_user)):
+     return {"current_user": user}
+    
+
+   
+     
+
+     
+     
+
+TaskService =  Service.TaskService()
+
 
 @app.post('/task', tags=['Task'], status_code=status.HTTP_201_CREATED)
-def upload_task(task: schemas.TaskCreate, db= Depends(get_db)):
+def upload_task( task: schemas.TaskCreate ,current_user = Depends( get_current_user), db= Depends(get_db)):
     '''Upload Task'''
     res = task = task.dict()
+    # return {"user": current_user, "task": res}
     #service
     try:
         save_task = TaskService.add_task(db, task) # 500 in fail to save in db

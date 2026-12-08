@@ -5,6 +5,7 @@ from Security import hash_password,verify_password,create_access_token
 
 from core.logger import logger
 import core.exceptions  as exceptions
+
 class UserService:
     def create_user(self, new_user, db):
         new_user['hashed_password'] = hash_password(new_user['hashed_password'])
@@ -22,6 +23,8 @@ class UserService:
 
         except Exception as e:
                 logger.exception("Application error")
+                raise
+        
         
     def authenticate_user(self, user_data, db):
         identify_user_stmt = select(User).where(
@@ -136,12 +139,6 @@ class TaskService:
             db.rollback()
             logger.exception("DB Error : unable to delete")
             raise
-    
-        except Exception as e:
-            db.rollback()
-            logger.exception("Application Error")
-            raise
-    
         
         
         

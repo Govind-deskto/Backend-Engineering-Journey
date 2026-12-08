@@ -44,7 +44,7 @@ class User(Base):
     username: Mapped[str] = mapped_column(String(50), unique=True, nullable=False)
     email: Mapped[str] = mapped_column(String(50), unique=True, nullable=False)
     hashed_password: Mapped[str] = mapped_column(String(225), nullable=False)
-    password: Mapped[str | None] = mapped_column(String(20), nullable=True)
+    # password: Mapped[str | None] = mapped_column(String(20), nullable=True) # only fot reference remoe it for real uses
 
 class Task(Base):
     __tablename__ = "tasks"

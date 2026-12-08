@@ -13,7 +13,7 @@ DATABASE_URL = os.environ["DATABASE_URL"]
 
 engine = create_engine(
     DATABASE_URL,
-    echo=True,          # SQL queries console mein dekhne ke liye (prod mein False kar dena)
+    echo=False  ,          # SQL queries console mein dekhne ke liye (prod mein False kar dena)
     pool_pre_ping=True, # Stale / disconnected MySQL connections ko auto-check aur reconnect karta hai
     pool_size=10,       # Active connection pool size
     max_overflow=20,    # Peak load par extra temporary connections
@@ -33,18 +33,9 @@ class Base(DeclarativeBase):
 
 
 from datetime import date
-from sqlalchemy import Date, Integer, String, Text
+from sqlalchemy import Date, Integer, String, Text, ForeignKey
 from sqlalchemy.orm import Mapped, mapped_column
 from database import Base
-
-
-class Task(Base):
-    __tablename__ = "tasks"
-
-    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
-    title: Mapped[str | None] = mapped_column(String(60), nullable=True)
-    description: Mapped[str | None] = mapped_column(Text, nullable=True)
-    deadline: Mapped[date | None] = mapped_column(Date, nullable=True)
 
 class User(Base):
     __tablename__ = "users"
@@ -54,6 +45,16 @@ class User(Base):
     email: Mapped[str] = mapped_column(String(50), unique=True, nullable=False)
     hashed_password: Mapped[str] = mapped_column(String(225), nullable=False)
     password: Mapped[str | None] = mapped_column(String(20), nullable=True)
+
+class Task(Base):
+    __tablename__ = "tasks"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    user_id: Mapped[int] = mapped_column(Integer,ForeignKey('users.id'), nullable=False)
+    title: Mapped[str ] = mapped_column(String(60), nullable=False)
+    description: Mapped[str | None] = mapped_column(Text, nullable=True)
+    deadline: Mapped[date | None] = mapped_column(Date, nullable=True)
+
 
 Base.metadata.create_all(bind=engine)
 
